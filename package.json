@@ -13,6 +13,8 @@
     "test:unit": "vitest",
     "test:e2e": "start-server-and-test preview http://localhost:4173 'cypress run --e2e'",
     "test:e2e:dev": "vite dev --port 4173",
+    "cypress:open": "cypress open",
+    "cypress:run": "cypress run --e2e",
     "build-only": "vite build",
     "type-check": "vue-tsc --noEmit -p tsconfig.vitest.json --composite false",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix --ignore-path .gitignore",
@@ -43,6 +45,8 @@
     "vuex": "^4.0.2"
   },
   "devDependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "^21.0.3",
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.3",
     "@rushstack/eslint-patch": "^1.2.0",
     "@tsconfig/node18": "^2.0.1",
     "@types/cleave.js": "^1.4.7",
@@ -58,8 +62,10 @@
     "@vue/test-utils": "^2.3.2",
     "@vue/tsconfig": "^0.4.0",
     "autoprefixer": "^10.4.14",
-    "cypress": "^12.9.0",
+    "cypress": "^13.17.0",
+    "cypress-mochawesome-reporter": "^3.8.2",
     "dotenv": "^16.0.3",
+    "esbuild": "^0.24.2",
     "eslint": "^8.38.0",
     "eslint-plugin-cypress": "^2.13.2",
     "eslint-plugin-vue": "^9.10.0",
@@ -72,5 +78,10 @@
     "vite": "^4.3.5",
     "vitest": "^0.31.0",
     "vue-tsc": "^2.2.8"
+  },
+  "cypress-cucumber-preprocessor": {
+    "stepDefinitions": [
+      "cypress/e2e/**/*.ts"
+    ]
   }
 }
