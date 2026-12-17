@@ -81,12 +81,13 @@ const deleteComment = (id?: string) => {
     <div
       v-for="comment in comments"
       :key="comment._id"
+      data-cy="comment-item"
       class="bg-white border border-slate-200 rounded-lg md:max-w-[600px] md:mx-auto"
     >
       <PostComment
         :id="comment._id"
         :full_name="getUserInfo(comment).fullname ?? getUserInfo(comment).username"
-        :user-id="getUserInfo(comment)._id"
+        :user-id="getUserInfo(comment)._id ?? comment.userId"
         :avatar="getUserInfo(comment).photo"
         :post-user-id="(post.userId as string)"
         :date_time="comment.createdDate"
