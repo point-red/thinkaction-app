@@ -43,7 +43,8 @@ const form = ref({
   shareWith: '',
   caption: '',
   dueDate: '',
-  photos: [] as any
+  photos: [] as any,
+  photoUrls: [] as string[]
 })
 
 onMounted(async () => {
@@ -71,6 +72,10 @@ const onImageChange = function (photos: any) {
   form.value.photos = photos
 }
 
+const onImageUrlsChange = function (urls: string[]) {
+  form.value.photoUrls = urls
+}
+
 const onAutocompleteSelect = function(value: any) {
   form.value.categoryName = value.label;
 }
@@ -93,6 +98,9 @@ const save = async function () {
   formData.append('dueDate', dayjs(values.dueDate, 'DD-MM-YYYY').toISOString())
   values.photos?.forEach((photo: any) => {
     formData.append('photo[]', photo)
+  })
+  values.photoUrls?.forEach((url: string) => {
+    formData.append('photoUrls', url)
   })
 
   if (isAllFilled) {
@@ -122,7 +130,7 @@ const save = async function () {
       <span class="font-semibold text-[#3D8AF7] block mb-2"
         >Share the photo of your vision here</span
       >
-      <ImageUpload @change="onImageChange" :previousImages="[]" />
+      <ImageUpload @change="onImageChange" @change-urls="onImageUrlsChange" :previousImages="[]" />
       
       <!-- category input -->
       <span class="font-semibold text-[#3D8AF7] block mb-2">Category</span>
