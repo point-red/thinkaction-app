@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import dayjs from 'dayjs'
 import { ref, computed, watch } from 'vue'
-import { BaseTextarea } from '@/components/index'
 import CommentAction from '@/modules/main/components/comment-action.vue'
+import MentionTextarea from '@/modules/main/components/mention-textarea.vue'
+import MentionText from '@/modules/main/components/mention-text.vue'
 import { getFile } from '@/lib/connection'
 import { useCommentStore } from '@/stores/comment'
 
@@ -17,6 +18,7 @@ export interface Props {
   postUserId: string
   userId: string
   refetchCount: number
+  mentions?: Array<{ _id?: string; userId?: string; username?: string }>
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -114,7 +116,7 @@ watch(
       </div>
 
       <!-- caption -->
-      <span>{{ props.comment }}</span>
+      <MentionText :text="props.comment" :mentions="props.mentions" />
 
       <div class="flex justify-between my-2">
         <button @click="showTextarea = !showTextarea" class="text-blue-500 underline">Reply</button>
@@ -125,7 +127,7 @@ watch(
 
       <!-- TEXTAREA -->
       <div v-if="showTextarea" class="mb-4">
-        <component :is="BaseTextarea" v-model="text" border="full" class="mb-2"></component>
+        <MentionTextarea v-model="text" placeholder="Write a reply..." class="mb-2" />
         <button @click="sendComment()" class="btn btn-primary bg-[#3D8AF7]">KIRIM</button>
       </div>
     </div>
@@ -162,7 +164,7 @@ watch(
         </div>
 
         <!-- caption -->
-        <span>{{ reply.message }}</span>
+        <MentionText :text="reply.message" :mentions="reply.mentions" />
       </div>
     </div>
   </div>

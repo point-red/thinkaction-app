@@ -30,6 +30,9 @@ export const useCommentStore = defineStore('comment-store', {
         preparedComment.replyTo = options.commentId
         url = '/comments/reply'
       }
+      if (Array.isArray(options.mentions) && options.mentions.length > 0) {
+        preparedComment.mentions = options.mentions
+      }
 
       const {
         data: { data: comment }

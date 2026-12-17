@@ -3,7 +3,7 @@ import { ref, onMounted } from 'vue'
 import UserPost from '../components/user-post.vue'
 import PostComment from '../components/post-comment.vue'
 import { useRoute } from 'vue-router'
-import { BaseTextarea } from '@/components'
+import MentionTextarea from '../components/mention-textarea.vue'
 import { usePostStore } from '@/stores/post'
 import { useCommentStore } from '@/stores/comment'
 
@@ -62,15 +62,11 @@ const deleteComment = (id?: string) => {
     ></UserPost>
     <div class="flex flex-row gap-1 items-end md:max-w-[600px] md:mx-auto">
       <div class="flex-grow">
-        <component
-          :is="BaseTextarea"
-          v-model="text"
-          placeholder="Leave a comment"
-          border="full"
-        ></component>
+        <MentionTextarea v-model="text" placeholder="Leave a comment" />
       </div>
 
       <button
+        data-cy="submit-comment-btn"
         @click="sendReply({ comment: text })"
         class="btn btn-xs py-3 btn-primary bg-[#3D8AF7]"
       >
@@ -94,6 +90,7 @@ const deleteComment = (id?: string) => {
         :post-id="(postId as string)"
         :reply-count="comment.replyCount"
         :comment="comment.message"
+        :mentions="comment.mentions"
         :replies="comment.replies ?? []"
         :refetch-count="refetchCounts[comment._id] ?? 0"
         @reply="sendReply($event, comment._id)"

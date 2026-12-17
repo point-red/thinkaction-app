@@ -26,6 +26,7 @@ export type ThinkActionCategory = {
 
 export type ThinkActionComment = {
   id: string
+  _id?: string
   full_name: string
   avatar: string
   date_time: string
@@ -33,6 +34,7 @@ export type ThinkActionComment = {
   comment_id: string
   parent_id?: string
   goal_id?: string
+  mentions?: Array<{ _id?: string; userId?: string; username?: string }>
   replies: ThinkActionComment[]
 }
 
