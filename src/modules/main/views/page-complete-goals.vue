@@ -55,7 +55,8 @@ const form = ref<any>({
   category: {},
   goal: {},
   shareWith: {},
-  photos: []
+  photos: [],
+  photoUrls: [] as string[]
 })
 
 const showErrors = ref(false)
@@ -86,6 +87,9 @@ const submit = async function () {
   values.photos?.forEach((photo: any) => {
     formData.append('photo[]', photo)
   })
+  values.photoUrls?.forEach((url: string) => {
+    formData.append('photoUrls', url)
+  })
 
   try {
     await userStore.addCompleteGoal(formData)
@@ -99,6 +103,10 @@ const submit = async function () {
 }
 const onImageChange = function (photos: any) {
   form.value.photos = photos
+}
+
+const onImageUrlsChange = function (urls: string[]) {
+  form.value.photoUrls = urls
 }
 
 watch(
@@ -125,7 +133,7 @@ watch(
       <span class="font-semibold text-[#3D8AF7] block mb-2"
         >Share the photo of your completion here</span
       >
-      <ImageUpload @change="onImageChange" :previousImages="[]" />
+      <ImageUpload @change="onImageChange" @change-urls="onImageUrlsChange" :previousImages="[]" />
 
       <!-- Select Resolution's Category -->
       <span class="font-semibold text-[#3D8AF7] block mb-2">Select Category</span>

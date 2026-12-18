@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import dayjs from 'dayjs'
 import { ref, computed, watch } from 'vue'
-import { BaseTextarea } from '@/components/index'
 import CommentAction from '@/modules/main/components/comment-action.vue'
+import MentionTextarea from '@/modules/main/components/mention-textarea.vue'
+import MentionText from '@/modules/main/components/mention-text.vue'
 import { getFile } from '@/lib/connection'
 import { useCommentStore } from '@/stores/comment'
+import type { ThinkActionProgress } from '@/modules/types/think-action'
 
 export interface Props {
   id?: string
@@ -17,6 +19,9 @@ export interface Props {
   postUserId: string
   userId: string
   refetchCount: number
+  mentions?: Array<{ _id?: string; userId?: string; username?: string }>
+  progressId?: string
+  progressInfo?: ThinkActionProgress | null
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -24,7 +29,7 @@ const props = withDefaults(defineProps<Props>(), {
   replyCount: 0
 })
 
-const emit = defineEmits(['reply', 'delete'])
+const emit = defineEmits(['reply', 'delete', 'view-progress'])
 const replies = ref<any>([])
 const commentStore = useCommentStore()
 
@@ -113,8 +118,27 @@ watch(
         />
       </div>
 
+      <!-- progress reference -->
+      <button
+        v-if="props.progressInfo || props.progressId"
+        type="button"
+        data-cy="comment-progress-badge"
+        @click="emit('view-progress', props.progressInfo?._id ?? props.progressId)"
+        class="mb-2 flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs text-slate-700 transition-colors"
+      >
+        <img
+          v-if="props.progressInfo?.photo?.[0]"
+          :src="getFile(props.progressInfo.photo[0])"
+          alt="Progress thumbnail"
+          class="w-7 h-7 rounded object-cover"
+        />
+        <span class="truncate max-w-[240px]">
+          Replied to progress: {{ props.progressInfo?.caption || 'View progress' }}
+        </span>
+      </button>
+
       <!-- caption -->
-      <span>{{ props.comment }}</span>
+      <MentionText :text="props.comment" :mentions="props.mentions" />
 
       <div class="flex justify-between my-2">
         <button @click="showTextarea = !showTextarea" class="text-blue-500 underline">Reply</button>
@@ -125,7 +149,7 @@ watch(
 
       <!-- TEXTAREA -->
       <div v-if="showTextarea" class="mb-4">
-        <component :is="BaseTextarea" v-model="text" border="full" class="mb-2"></component>
+        <MentionTextarea v-model="text" placeholder="Write a reply..." class="mb-2" />
         <button @click="sendComment()" class="btn btn-primary bg-[#3D8AF7]">KIRIM</button>
       </div>
     </div>
@@ -162,7 +186,7 @@ watch(
         </div>
 
         <!-- caption -->
-        <span>{{ reply.message }}</span>
+        <MentionText :text="reply.message" :mentions="reply.mentions" />
       </div>
     </div>
   </div>

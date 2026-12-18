@@ -24,8 +24,17 @@ export type ThinkActionCategory = {
   label: string
 }
 
+export type ThinkActionProgress = {
+  _id: string
+  caption?: string
+  photo?: string[]
+  createdDate?: string
+  isComplete?: boolean
+}
+
 export type ThinkActionComment = {
   id: string
+  _id?: string
   full_name: string
   avatar: string
   date_time: string
@@ -33,6 +42,9 @@ export type ThinkActionComment = {
   comment_id: string
   parent_id?: string
   goal_id?: string
+  progressId?: string
+  progressInfo?: ThinkActionProgress
+  mentions?: Array<{ _id?: string; userId?: string; username?: string }>
   replies: ThinkActionComment[]
 }
 

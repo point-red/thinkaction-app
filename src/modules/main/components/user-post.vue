@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import dayjs from 'dayjs'
-import type { ThinkActionUser, ThinkActionCategory } from '@/modules/types/think-action'
+import type {
+  ThinkActionUser,
+  ThinkActionCategory,
+  ThinkActionProgress
+} from '@/modules/types/think-action'
 import { usePostStore } from '@/stores/post'
 import { useUserStore } from '@/stores/user'
 import { computed, watch, onMounted, ref } from 'vue'
@@ -13,6 +17,7 @@ export interface Props {
   category?: ThinkActionCategory | string
   caption?: string
   photos?: Array<string>
+  progress?: Array<ThinkActionProgress>
   likeCount?: number
   likedByCurrent?: boolean
   commentCount?: number
@@ -20,6 +25,10 @@ export interface Props {
   created_at?: string
   goal_type?: string
 }
+
+const emit = defineEmits<{
+  (e: 'open-progress', progressId?: string): void
+}>()
 
 const props = withDefaults(defineProps<Props>(), {
   avatar: '/public/profile.png',
@@ -165,6 +174,21 @@ const deletePost = function () {
           class="w-full md:max-h-none max-h-[250px] object-cover"
       /></swiper-slide>
     </swiper-container>
+
+    <!-- Progress stories trigger -->
+    <div v-if="props.progress && props.progress.length > 0" class="mt-3 flex items-center gap-2 overflow-x-auto">
+      <button
+        v-for="(prog, idx) in props.progress"
+        :key="prog._id"
+        type="button"
+        data-cy="open-progress-story-btn"
+        @click="emit('open-progress', prog._id)"
+        class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#3D8AF7] text-[#3D8AF7] text-xs font-medium hover:bg-[#3D8AF7]/10 shrink-0"
+      >
+        <i class="i-fas-circle-play w-4 h-4"></i>
+        <span>Progress {{ idx + 1 }}</span>
+      </button>
+    </div>
 
     <!-- cheers and comments -->
     <div>

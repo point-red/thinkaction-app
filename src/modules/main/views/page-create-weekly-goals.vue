@@ -38,7 +38,8 @@ const form = ref<any>({
   resolution: {} as any,
   dueDate: '',
   shareWith: 'everyone',
-  photo: []
+  photo: [],
+  photoUrls: [] as string[]
 })
 
 function getWeekNumber() {
@@ -76,6 +77,10 @@ const onImageChange = function (photos: any) {
   form.value.photo = photos
 }
 
+const onImageUrlsChange = function (urls: string[]) {
+  form.value.photoUrls = urls
+}
+
 const submit = async function () {
   let values = form.value
   let isAllFilled = values.caption && values.shareWith && (form.value.resolution as any)?._id // @ts-ignore-all
@@ -93,6 +98,9 @@ const submit = async function () {
   formData.append('dueDate', dayjs(values.dueDate, 'DD-MM-YYYY').toISOString())
   values.photo?.forEach((photo: any) => {
     formData.append('photo[]', photo)
+  })
+  values.photoUrls?.forEach((url: string) => {
+    formData.append('photoUrls', url)
   })
 
   if (isAllFilled) {
@@ -123,7 +131,7 @@ const submit = async function () {
       <span class="font-semibold text-[#3D8AF7] block mb-2"
         >Share the photo of your vision here</span
       >
-      <ImageUpload @change="onImageChange" :previousImages="[]" />
+      <ImageUpload @change="onImageChange" @change-urls="onImageUrlsChange" :previousImages="[]" />
       
       <!-- Select Resolution -->
       <span class="font-semibold text-[#3D8AF7] block mb-2">Select Category</span>

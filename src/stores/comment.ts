@@ -30,6 +30,12 @@ export const useCommentStore = defineStore('comment-store', {
         preparedComment.replyTo = options.commentId
         url = '/comments/reply'
       }
+      if (options.progressId) {
+        preparedComment.progressId = options.progressId
+      }
+      if (Array.isArray(options.mentions) && options.mentions.length > 0) {
+        preparedComment.mentions = options.mentions
+      }
 
       const {
         data: { data: comment }
@@ -48,10 +54,11 @@ export const useCommentStore = defineStore('comment-store', {
       this.results[postId] = createResultOption(this.results[postId], options, comment._id)
     },
     async deleteComment(postId: string, id: string) {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const _data = await client().delete(`/comments/${id}`)
-      this.results[postId] = {}
-      this.comments[postId] = {}
+      await client().delete(`/comments/${id}`)
+      if (this.comments[postId]) {
+        delete this.comments[postId][id]
+      }
+      this.results[postId] = []
     },
     async getComments(postId: string, filter: any = {}, force = false) {
       const result = this.results[postId]?.find(
