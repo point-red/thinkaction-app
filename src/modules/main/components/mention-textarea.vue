@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { ref, nextTick } from 'vue'
-import client from '@/lib/connection'
+import client, { getFile } from '@/lib/connection'
 import { getActiveMentionQuery } from '@/lib/mentions'
-import { getFile } from '@/lib/connection'
 
 export interface MentionUser {
   _id: string
@@ -25,7 +24,6 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void
-  (e: 'select-mention', user: MentionUser): void
 }>()
 
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
@@ -82,7 +80,6 @@ const selectSuggestion = async (user: MentionUser) => {
   const updated = current.slice(0, startIndex) + insertion + current.slice(endIndex)
 
   emit('update:modelValue', updated)
-  emit('select-mention', user)
 
   showDropdown.value = false
   suggestions.value = []

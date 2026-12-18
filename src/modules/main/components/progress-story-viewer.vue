@@ -20,7 +20,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   (e: 'close'): void
-  (e: 'commented', payload: { progressId: string; message: string }): void
+  (e: 'commented'): void
 }>()
 
 const commentStore = useCommentStore()
@@ -71,7 +71,7 @@ const submitProgressComment = async () => {
     })
     commentText.value = ''
     feedbackMessage.value = 'Comment sent!'
-    emit('commented', { progressId: progress._id, message })
+    emit('commented')
   } finally {
     isSubmitting.value = false
   }

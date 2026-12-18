@@ -78,16 +78,19 @@ Given('I am logged in on a post detail page for tagging tests', () => {
 
 When(
   'I type a comment tagging {string} and {string} using the mention dropdown',
-  (_first: string, _second: string) => {
-    cy.get('[data-cy="mention-textarea"]').type('Great job @john')
-    cy.wait('@searchUsers')
-    cy.get('[data-cy="mention-dropdown"]').should('be.visible')
-    cy.contains('[data-cy="mention-option"]', '@john.doe').click()
+  (first: string, second: string) => {
+    const firstQuery = first.slice(0, 5)
+    const secondQuery = second.slice(0, 5)
 
-    cy.get('[data-cy="mention-textarea"]').type('and @jane')
+    cy.get('[data-cy="mention-textarea"]').type(`Great job ${firstQuery}`)
     cy.wait('@searchUsers')
     cy.get('[data-cy="mention-dropdown"]').should('be.visible')
-    cy.contains('[data-cy="mention-option"]', '@jane_smith').click()
+    cy.contains('[data-cy="mention-option"]', first).click()
+
+    cy.get('[data-cy="mention-textarea"]').type(`and ${secondQuery}`)
+    cy.wait('@searchUsers')
+    cy.get('[data-cy="mention-dropdown"]').should('be.visible')
+    cy.contains('[data-cy="mention-option"]', second).click()
   }
 )
 

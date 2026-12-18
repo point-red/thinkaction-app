@@ -8,7 +8,6 @@ export interface UnsplashPhotoItem {
   thumbUrl: string
   alt: string
   photographer: string
-  photographerUrl: string
   downloadLocation?: string
 }
 
@@ -29,17 +28,14 @@ const isLoading = ref(false)
 const errorMessage = ref('')
 const hasSearched = ref(false)
 
-const normalizePhoto = (raw: any): UnsplashPhotoItem => {
-  return {
-    id: raw.id ?? raw._id ?? String(Math.random()),
-    url: raw.urls?.regular ?? raw.url ?? raw.urls?.small ?? '',
-    thumbUrl: raw.urls?.small ?? raw.urls?.thumb ?? raw.thumbUrl ?? raw.url ?? '',
-    alt: raw.alt_description ?? raw.description ?? raw.alt ?? 'Unsplash photo',
-    photographer: raw.user?.name ?? raw.photographer ?? 'Unsplash',
-    photographerUrl: raw.user?.links?.html ?? raw.photographerUrl ?? 'https://unsplash.com',
-    downloadLocation: raw.links?.download_location ?? raw.downloadLocation
-  }
-}
+const normalizePhoto = (raw: any): UnsplashPhotoItem => ({
+  id: raw.id,
+  url: raw.urls?.regular ?? raw.urls?.small ?? '',
+  thumbUrl: raw.urls?.small ?? raw.urls?.thumb ?? '',
+  alt: raw.alt_description ?? raw.description ?? 'Unsplash photo',
+  photographer: raw.user?.name ?? 'Unsplash',
+  downloadLocation: raw.links?.download_location
+})
 
 const searchPhotos = async () => {
   const trimmed = query.value.trim()
@@ -53,11 +49,7 @@ const searchPhotos = async () => {
     const response = await client().get('/images/unsplash/search', {
       params: { query: trimmed, page: 1, perPage: 12 }
     })
-    const payload = response.data
-    const rawList =
-      payload?.data?.results ??
-      payload?.results ??
-      (Array.isArray(payload?.data) ? payload.data : [])
+    const rawList = response.data?.data?.results ?? []
     photos.value = rawList.map(normalizePhoto).filter((p: UnsplashPhotoItem) => Boolean(p.url))
   } catch (err: any) {
     errorMessage.value = err?.response?.data?.message ?? 'Failed to search Unsplash photos'
